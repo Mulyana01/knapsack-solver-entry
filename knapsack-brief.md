@@ -35,7 +35,12 @@ Ditulis oleh Milo (sesi autopilot harian, run 9 Des 2026 07:18 WIB) berdasarkan 
   1. Parse cepat: baca seluruh file sebagai bytes, `split()`, `map(int, ...)` — satu pass.
   2. Saring item usable (weight ≤ W), buang value 0 (tidak mengubah jawaban).
   3. Bila total weight usable ≤ W → jawab total value (bound 4, tanpa DP).
-  4. Reduksi dominansi: urutkan by weight naik (value turun untuk seri), simpan hanya item yang valuenya strictly lebih besar dari semua item yang lebih ringan — item yang terbuang didominasi (lebih berat, value ≤) sehingga optimum tidak berubah. Ini meruntuhkan test 7 (20.000 item → ≤60 bobot berbeda) dan mengecilkan test 3.
+  4. KOREKSI (9 Des, saat pengujian): reduksi dominansi single-item
+     (buang B bila ada A dengan w_A ≤ w_B dan v_A ≥ v_B) TIDAK VALID untuk
+     0/1 knapsack — contoh: W=10, A=(4,40) mendominasi B=(6,30), tapi
+     optimum 70 butuh KEDUANYA. Jadi TIDAK ADA reduksi dominansi; yang
+     dibuang hanya item yang pasti tak berguna: weight > W dan value 0.
+     Metode dipilih per case dari estimasi biaya saja.
   5. Pilih metode termurah dari estimasi biaya: DP kapasitas (n×W), DP value (n×V), atau meet-in-the-middle (2^(n/2)) — ambil yang terkecil; bila n ≤ 30 dan W/V besar, MITM; bila W kecil, DP kapasitas; bila total value kecil, DP value.
   6. DP kapasitas: array list panjang W+1, per item update slice dengan list comprehension (`dp[wi:] = [max...]` via zip) — loop dalam di level C, tanpa alokasi list baru per item yang boros.
   7. DP value: `dp[v]` = bobot minimum untuk mencapai value v (INF besar), pola slice yang sama; jawab = v terbesar dengan dp[v] ≤ W.
